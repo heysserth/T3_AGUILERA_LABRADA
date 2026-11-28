@@ -1,4 +1,4 @@
-# Taller 2 — FreeRTOS: tareas, prioridades y temporización
+# Taller 3 — FreeRTOS: tareas, prioridades y temporización
 
 SEyTR 2026-27 · Máster en Robótica y Automática · UCLM
 

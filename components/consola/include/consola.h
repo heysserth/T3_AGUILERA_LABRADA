@@ -5,23 +5,23 @@
  */
 #pragma once
 
-#include <stddef.h>
 #include "esp_err.h"
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define CONSOLA_LINEA_MAX_LEN 64
-#define CONSOLA_MAX_COMANDOS  16
+#define CONSOLA_MAX_COMANDOS 24
 
 /* Firma de las funciones de comando: recibe la cadena con los argumentos */
 typedef void (*comando_fn_t)(char *args);
 
 typedef struct {
-    const char   *nombre;
-    const char   *ayuda;
-    comando_fn_t  ejecutar;
+  const char *nombre;
+  const char *ayuda;
+  comando_fn_t ejecutar;
 } comando_t;
 
 /**
@@ -30,9 +30,11 @@ typedef struct {
  * @param nombre Nombre/identificador del comando (ej: "h", "e", "l").
  * @param ayuda Descripción mostrada en la ayuda.
  * @param ejecutar Función callback encargada de ejecutarlo.
- * @return ESP_OK si se registró con éxito, ESP_ERR_NO_MEM si la tabla está llena.
+ * @return ESP_OK si se registró con éxito, ESP_ERR_NO_MEM si la tabla está
+ * llena.
  */
-esp_err_t consola_registrar_comando(const char *nombre, const char *ayuda, comando_fn_t ejecutar);
+esp_err_t consola_registrar_comando(const char *nombre, const char *ayuda,
+                                    comando_fn_t ejecutar);
 
 /**
  * @brief Inicia la tarea de recepción de la consola en segundo plano.
@@ -48,4 +50,3 @@ esp_err_t consola_iniciar(int prioridad);
 #ifdef __cplusplus
 }
 #endif
-
