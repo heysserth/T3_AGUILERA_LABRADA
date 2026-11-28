@@ -14,6 +14,7 @@
 #include "ejercicio1.h"
 #include "ejercicio2.h"
 #include <inttypes.h>
+#include "Practica3_P1.h"
 
 #define PRIORIDAD_SENSOR 4  
 #define PERIODO_SENSOR_MS      100  /* Periodo de muestreo*/
@@ -132,6 +133,8 @@ static void tarea_sensor(void *arg) {
         // 4. Lectura física del sensor BME280
         bme280_datos_t datos;
         bme280_port_leer(&datos);
+        // Guardamos en el registro compartido con plazo de 50 ms
+        registro_escribir(&datos, ahora, pdMS_TO_TICKS(50));
 
         // 5. Al llegar a 50 activaciones, muestra el resumen y reinicia las estadísticas
         if (s_stats.n >= MUESTRAS_OBJETIVO) {
