@@ -1,0 +1,38 @@
+Nombre                  Estado  Prio    Pila    Num     Nucleo
+               (X=ejecutando B=bloqueada R=lista S=suspendida D=borrada; Pila = minimo libre en bytes)
+consola         X       6       2736    11      -1
+Tarea1          R       3       2424    8       0
+Tarea2          R       2       2416    9       0
+IDLE1           R       0       856     6       1
+IDLE0           R       0       848     5       0
+Sensor          B       4       2140    12      0
+AvisoUmbral     B       5       2392    15      1
+Informe         B       6       2456    10      1
+Tmr Svc         B       1       1360    7       0
+ipc0            S       1       324     1       0
+Pulsador        B       3       2288    13      0
+Tarea: alta     S       3       2348    18      1
+Tarea: media    S       2       2336    17      1
+Tarea: baja     S       1       2340    16      1
+esp_timer       S       22      3396    3       0
+MedidaTimers    B       5       2332    14      1
+ipc1            S       24      588     2       1
+
+Nombre                  Tiempo (us)     % CPU
+consola         455785          <1%
+MedidaTimers    625370          <1%
+IDLE0           148212356               98%
+IDLE1           146716217               97%
+Sensor          39842           <1%
+Tarea1          72396           <1%
+Tarea2          75026           <1%
+AvisoUmbral     30869           <1%
+Informe         1952            <1%
+Tmr Svc         513500          <1%
+Pulsador        39              <1%
+Tarea: alta     542             <1%
+Tarea: media    1267576         <1%
+Tarea: baja     780615          <1%
+esp_timer       559920          <1%
+ipc1            32356           <1%
+ipc0            32402           <1%

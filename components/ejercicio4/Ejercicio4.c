@@ -153,7 +153,7 @@ static void tarea_medida_timers(void *arg) {
       if (modo_actual != modo_anterior) {
         modo_anterior = modo_actual;
         s_stats[TIMER_ESP] = (estadistica_sensor_t){0};
-        s_stats[TIMER_SW] = (estadistica_sensor_t){0};
+        s_stats[TIMER_SW] = (estadistica_sensor_t){0}; //
       }
 
       /* Si hubo pérdida en la cola, empezar de nuevo para ese timer */

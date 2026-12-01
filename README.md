@@ -1,4 +1,4 @@
-# Taller 3 — FreeRTOS: tareas, prioridades y temporización
+# Taller 3 — FreeRTOS: recursos compartidos, inversión de prioridad, interrupciones y colas
 
 SEyTR 2026-27 · Máster en Robótica y Automática · UCLM
 
@@ -7,7 +7,14 @@ SEyTR 2026-27 · Máster en Robótica y Automática · UCLM
 - Heysser Aguilera
 - Álvaro Labrada Isidro
 
-Reparto: P1 y P4 las hicimos entre los dos, P2 Álvaro y P3 Heysser.
+Reparto: P2 Heysser. _(Pendiente: completar el reparto de P1, P3 y P4.)_
+
+## Punto de partida (Taller 2)
+
+Este proyecto parte del programa del Taller 2, que sigue en marcha sin cambios de funcionamiento: dos tareas de carga en el núcleo 0 con modos parada/turnos/inanición/corregida (`ejercicio1`), el sensor BME280 periódico (`ejercicio2`), el LED con LEDC y el pulsador (`ejercicio3`) y la comparación de `esp_timer` con el temporizador de FreeRTOS (`ejercicio4`). En el Taller 3 solo se han cambiado dos cosas de ese código:
+
+- La prioridad de Informe (1 → 6) y de MedidaTimers (3 → 5), para dejar libre el rango 1–3 del núcleo 1 a las tareas de P2 (ver su justificación).
+- Se han comentado los mensajes periódicos (contadores de carga cada segundo y resumen automático de los temporizadores) para que no ensucien la salida de las pruebas. El resumen sigue disponible con el comando `resumen`.
 
 ## Pines y montaje
 
@@ -17,7 +24,7 @@ Reparto: P1 y P4 las hicimos entre los dos, P2 Álvaro y P3 Heysser.
 | Pulsador | GPIO4 | A masa con pull-up externa, pulsado = 0 |
 | BME280 SDA | GPIO8 | I2C, dirección 0x76 |
 | BME280 SCL | GPIO9 | I2C a 100 kHz |
-| Potenciómetro | GPIO1 | Reservado para la extensión de P3, no se usa |
+| Potenciómetro | GPIO1 | Reservado, no se usa |
 | Consola | UART0 | USB-UART de la placa, 115200 baudios |
 
 Placa ESP32-S3-DevKitC-1. El LED va de GPIO5 a masa a través de su resistencia, el pulsador entre GPIO4 y masa con una resistencia de pull-up a 3V3, y el BME280 se alimenta a 3V3 y se conecta por I2C a GPIO8/GPIO9. Todos los pines están definidos en `main/pines.h`.
@@ -30,29 +37,54 @@ idf.py build
 idf.py -p <puerto> flash monitor
 ```
 
-`sdkconfig.defaults` activa las estadísticas de FreeRTOS (`vTaskList`, `vTaskGetRunTimeStats`) y fija la tarea de servicio de temporizadores al núcleo 0 (`CONFIG_FREERTOS_TIMER_TASK_AFFINITY_CPU0=y`), que es lo que pide P4.
+`sdkconfig.defaults` activa las estadísticas de FreeRTOS (`vTaskList`, `vTaskGetRunTimeStats`) y fija la tarea de servicio de temporizadores al núcleo 0.
 
 ## Estructura
 
-- `main/main.c`: solo arranca las cuatro prácticas en orden. `main/pines.h` tiene todos los pines.
-- `components/ejercicio1` … `ejercicio4`: una práctica por componente, cada una con su etiqueta de traza.
-- `components/led`, `pulsador` (con el antirrebote), `bme280` (API de Bosch + puerto I2C) y `consola`.
+- `main/main.c`: solo arranca los módulos en orden. `main/pines.h` tiene todos los pines.
+- `components/ejercicio1` … `ejercicio4`: módulos del Taller 2.
+- `components/Practica3_P1`: registro compartido protegido con mutex y tarea de aviso por umbral.
+- `components/Practica3_P2`: prueba de inversión de prioridad.
+- `components/led`, `pulsador`, `bme280` y `consola`.
 
 ## Tareas
 
+Prioridad, núcleo y pila mínima libre tomados de la [lista de tareas](resultados/T3_P2_tareas.txt) ([captura](resultados/T3_P2_tareas.png)).
+
 | Tarea | Prioridad | Periodo | Núcleo | Pila (B) | Mín. libre (B) | Por qué esa prioridad |
 |---|:---:|---|:---:|:---:|:---:|---|
-| consola | 6 | — (espera teclas) | cualquiera | 4096 | 2848 | Que responda aunque haya carga; casi siempre bloqueada |
-| Sensor | 4 | 100 ms | 0 | 3072 | 1804 | Por encima de las cargas para que no le retrasen |
-| Tarea1 | 3 (2 en turnos) | 47 ms | 0 | 3072 | 2376 | Carga del experimento de P1 |
-| Tarea2 | 2 | 47 ms | 0 | 3072 | 2384 | Carga del experimento de P1 |
+| consola | 6 | — (espera teclas) | cualquiera | 4096 | 2736 | Que responda aunque haya carga; casi siempre bloqueada |
+| Informe | 6 | 1 s | 1 | 3072 | 2456 | Por encima de P2; se despierta un instante y vuelve a dormir |
+| AvisoUmbral | 5 | 97 ms | 1 | 3072 | 2392 | Por encima de P2; lee el registro y vuelve a dormir |
+| MedidaTimers | 5 | — (eventos) | 1 | 3072 | 2332 | Por encima de P2; trabaja poco por evento |
+| Sensor | 4 | 100 ms | 0 | 3072 | 2140 | Por encima de las cargas para que no le retrasen |
+| Tarea1 | 3 (2 en turnos) | 47 ms | 0 | 3072 | 2424 | Carga del Taller 2 |
+| Tarea2 | 2 | 47 ms | 0 | 3072 | 2416 | Carga del Taller 2 |
 | Pulsador | 3 | — (eventos) | 0 | 3072 | 2288 | Despierta con eventos y trabaja poco |
-| MedidaTimers | 3 | — (eventos) | 1 | 3072 | 1692 | Despierta con eventos y trabaja poco |
-| Informe | 1 | 1 s | 1 | 3072 | 1912 | Solo imprime, puede esperar |
+| Tarea: alta (P2) | 3 | — (aviso) | 1 | 3072 | 2348 | Prueba de inversión, ver P2 |
+| Tarea: media (P2) | 2 | — (aviso) | 1 | 3072 | 2336 | Prueba de inversión, ver P2 |
+| Tarea: baja (P2) | 1 | — (aviso) | 1 | 3072 | 2340 | Prueba de inversión, ver P2 |
 | esp_timer (sistema) | 22 | — | 0 | 3584 | 3396 | Fijada por ESP-IDF |
-| Tmr Svc (sistema) | 1 | — | 0 | 2048 | 1328 | Por defecto de FreeRTOS |
+| Tmr Svc (sistema) | 1 | — | 0 | 2048 | 1360 | Por defecto de FreeRTOS |
 
-La columna "Mín. libre" es la marca de agua de la pila (el mínimo de las capturas de `tareas`, en bytes). Ninguna tarea baja de 1300 bytes libres, así que todas van sobradas; la que más usa es MedidaTimers (1692 libres de 3072).
+Todas las tareas propias tienen más de 2000 bytes de pila libres. Las tres de P2 salen con estado `S` porque esperan su aviso con `portMAX_DELAY`, y FreeRTOS muestra así a una tarea bloqueada sin plazo; no están suspendidas con `vTaskSuspend()`.
+
+## Recursos y mecanismos
+
+| Qué | Quién escribe / envía | Quién lee / recibe | Mecanismo | Por qué | Plazo |
+|---|---|---|---|---|---|
+| Registro de la última medida (P1) | Sensor | AvisoUmbral, consola (`p1_estado`) | Mutex | Varios campos que deben leerse juntos | 50 ms en escritura, 20 ms en lectura |
+| Recurso de prueba de P2 | Tarea baja, tarea alta | — | Semáforo binario o mutex, según la prueba | Es lo que se compara en P2 | Baja: sin plazo. Alta: 1000 ms |
+| Parámetros de la prueba de P2 | consola (`inv`) | Tareas de P2 | Un solo escritor | La consola escribe antes de avisar y las tareas leen después del aviso | — |
+| Resultados de la prueba de P2 | Cada tarea de P2 los suyos | consola | Un solo escritor por dato | La consola los lee cuando las tres han terminado | — |
+| Inicio de la prueba de P2 | consola → baja → alta y media | Tareas de P2 | Notificaciones de tarea | Encadenan el orden sin depender de tiempos | Sin plazo |
+| Fin de la prueba de P2 | Cada tarea de P2 | consola | Semáforo contador (máx. 3, inicial 0) | Una señal por tarea; la consola espera las tres | 2000 ms cada una |
+| Marcas de los temporizadores (T2) | Respuestas de `esp_timer` y de FreeRTOS | MedidaTimers | Cola de 32 mensajes | Las respuestas no pueden bloquearse | 0: si está llena, se cuenta la pérdida |
+| Modo de carga (T2) | consola | Tarea1, Tarea2, MedidaTimers | Un solo escritor (`volatile`) | Una sola variable que solo escribe la consola | — |
+
+_(Pendiente: filas de P3 y P4 del Taller 3.)_
+
+**Orden de los cerrojos.** Ningún código toma un cerrojo mientras tiene otro: el registro de P1 se copia y se suelta antes de escribir nada, y en P2 la baja y la alta solo toman `cerrojo_actual`. Mientras lo tienen, solo envían notificaciones y dan `fin_prueba`, que no bloquean. Como nunca se espera un cerrojo teniendo otro, no puede haber interbloqueo. Además, ninguna tarea escribe trazas con un cerrojo propio tomado.
 
 ## Comandos de consola
 
@@ -65,83 +97,77 @@ La columna "Mín. libre" es la marca de agua de la pila (el mínimo de las captu
 | `resumen` | Resumen actual de los temporizadores |
 | `led <0-100>` | Brillo del LED en % |
 | `tareas` | Lista de tareas (`vTaskList`) y reparto del procesador (`vTaskGetRunTimeStats`) |
+| `p1_estado` | Última medida guardada en el registro de P1 |
+| `inv <s\|m> [baja_ms] [media_ms]` | Prueba de inversión con semáforo (`s`) o mutex (`m`). Por defecto 100 y 200 ms; cada uno entre 1 y 300 |
 
-## Justificaciones
+## P1 — Recurso compartido
 
-**Periodo del sensor (100 ms).** La medida del BME280 tarda unos 9 ms, así que sobra tiempo. Con 100 ms el resumen de 50 muestras sale cada 5 s y el sensor coincide a menudo con las ráfagas de carga, así se ve bien el efecto de la prioridad.
+_(Pendiente de redactar.)_
 
-**Prioridades.** La consola es la más alta para que responda aunque haya carga; casi siempre está bloqueada. El sensor (4) va por encima de las cargas para que no le retrasen. Las cargas (3 y 2) son el experimento de P1. Pulsador y MedidaTimers (3) solo despiertan con eventos y trabajan poco. El informe (1) puede esperar.
+## P2 — Inversión de prioridad
 
-**LEDC: 5 kHz y 13 bits.** A partir de unos 100 Hz el ojo no ve parpadeo. Con el reloj de 80 MHz a 5 kHz hay 16 000 pasos por periodo, caben 13 bits (8192) pero no 14 (16 384).
+**Lo construido.** Tres tareas fijadas al núcleo 1 (baja 1, media 2, alta 3) en `components/Practica3_P2`. La baja y la alta comparten un recurso de prueba (un contador) protegido por un cerrojo, y la media no lo usa. Hay dos cerrojos creados al arrancar, antes que las tareas: un semáforo binario y un mutex. El semáforo se crea vacío, así que se le da una vez. El comando `inv` elige cuál se usa en cada prueba.
 
-## P1 — Carga, turnos e inanición
+**El trabajo.** La baja (con el cerrojo tomado) y la media hacen trabajo de procesador: un número fijo de vueltas de un bucle `volatile`. Se calibró midiendo 100 000 vueltas en 6470 µs, es decir 15 456 vueltas por milisegundo. Con eso, `trabajo_cpu(100)` dura 98,9 ms sin interrupciones. Como el trabajo se cuenta en vueltas y no en tiempo de reloj, si a una tarea la desalojan, su trabajo se alarga ese mismo tiempo.
 
-Dos tareas de carga en el núcleo 0 (20 ms de cálculo y 27 ms de espera) y una de informe en el núcleo 1 que imprime sus contadores cada segundo. El modo se cambia desde la consola.
+**El orden.** Las tres tareas existen desde el arranque y esperan una notificación:
 
-- Turnos ([1](resultados/P1.3_turnos_inicio.png), [2](resultados/P1.3_turnos_regimen.png)): los dos contadores suben igual, unos 21 por segundo (1000 / 47 ms).
-- Inanición ([watchdog](resultados/P1.4_inanicion_watchdog.png)): Tarea1 con prioridad 3 y sin espera no suelta el núcleo 0, IDLE0 no se ejecuta y el watchdog avisa cada 5 s. Esta traza es de antes de pasar el código de `main.c` a `Ejercicio1.c`, por eso sale `main.c:21`.
-- Corregida ([captura](resultados/P1.5_corregida.png)): con la espera de vuelta, los dos contadores avanzan igual y el watchdog deja de saltar.
+1. La consola escribe los parámetros y avisa a la baja.
+2. La baja toma el cerrojo y avisa a la alta. La alta, con más prioridad, se ejecuta enseguida: anota el instante, pide el cerrojo (plazo de 1000 ms, mayor que 300 + 300 ms) y se bloquea.
+3. La baja lee su prioridad con `uxTaskPriorityGet(NULL)` y avisa a la media.
+4. La baja hace su trabajo, devuelve el cerrojo y vuelve a leer su prioridad. La alta anota cuándo obtiene el cerrojo. La media anota cuándo empieza y cuándo termina.
+5. Cada tarea da el semáforo contador `fin_prueba`. La consola lo toma tres veces y entonces escribe el resultado. Durante la prueba ninguna tarea escribe nada.
 
-Lo que no funcionó / terminado después: todo funcionó en el taller. Después solo se movió el código de `main.c` a `Ejercicio1.c`.
+Las duraciones se limitan a 300 ms para que el watchdog de tareas, que vigila la tarea IDLE de cada núcleo y salta a los 5 s, no avise.
 
-## P2 — Sensor periódico
+### Resultados
 
-La tarea del sensor usa `xTaskDelayUntil()` para que los retrasos no se acumulen. Toma la marca de tiempo antes de leer y cada 50 lecturas imprime media, mínimo, máximo y jitter. Al cambiar de modo de carga se empieza de cero.
+Registro completo: [texto](resultados/T3_P2_inversion_consola.txt) ([captura](resultados/T3_P2_inversion_consola.png)). Tiempos en ms, medidos desde que la alta pide el cerrojo.
 
-| Prioridad del sensor | Carga | Medio | Mín | Máx | Jitter |
-|---|---|---|---|---|---|
-| Inferior ([captura](resultados/P2_sensor_prio_inferior_parada.png)) | No | 100,0 | 99,9 | 100,0 | 28 µs |
-| Inferior ([captura](resultados/P2_sensor_prio_inferior_turnos.png)) | Sí | 99,7 | 93,9 | 127,0 | 33 ms |
-| Superior ([captura](resultados/P2_sensor_prio_superior_parada.png)) | No | 100,0 | 100,0 | 100,0 | 0 µs |
-| Superior ([captura](resultados/P2_sensor_prio_superior_turnos.png)) | Sí | 100,0 | 99,9 | 100,0 | 2 µs |
+| Prueba | Prio. baja con cerrojo | Prio. baja después | Baja con cerrojo | **Espera de la alta** | Media empieza | Media termina | Plazo vencido |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `inv s` (baja 100, media 200) ×3 | 1 / 1 / 1 | 1 | 293,9 / 293,9 / 293,9 | **293,9 / 293,9 / 293,9** | 0,04 | 195,9 | No |
+| `inv m` (baja 100, media 200) ×3 | 3 / 3 / 3 | 1 | 98,0 / 98,0 / 98,0 | **98,0 / 98,0 / 98,0** | 98,1 | 293,9 | No |
+| `inv s 100 50` | 1 | 1 | 147,0 | **147,0** | 0,04 | 49,0 | No |
+| `inv m 100 50` | 3 | 1 | 98,0 | **98,0** | 98,1 | 147,1 | No |
 
-Con prioridad inferior el sensor tiene que esperar a que la carga acabe su ráfaga y llega hasta 27 ms tarde. La siguiente lectura llega antes porque `xTaskDelayUntil()` compensa, y la media se queda en 100 ms. Con prioridad superior el jitter casi desaparece, por eso dejamos la prioridad 4.
+Entre repeticiones, la diferencia es menor de 0,1 ms. Los 98 ms en lugar de 100 (y 196 en lugar de 200) vienen de la calibración: `trabajo_cpu(100)` dura 98,9 ms.
 
-Lo que no funcionó / terminado después: todo funcionó en el taller.
+### Explicación de cada espera
 
-## P3 — LED con LEDC
+- **Semáforo binario (inversión).** El semáforo no tiene herencia de prioridad, así que la baja sigue con prioridad 1. Cuando la baja avisa a la media, esta (prioridad 2) la desaloja a los 0,04 ms y calcula entera. La alta espera el cálculo de la media más el trabajo de la baja: 196 + 98 = **294 ms**, y con media de 50 ms, 49 + 98 = **147 ms**. La espera de la alta crece con el cálculo de la media, una tarea que ni siquiera usa el recurso.
+- **Mutex (herencia de prioridad).** Cuando la alta pide el mutex, la baja hereda su prioridad: lee 3 mientras tiene el cerrojo y vuelve a 1 al devolverlo. Con prioridad 3, la media no puede desalojarla. La alta solo espera el trabajo de la baja, **98 ms**, con media de 200 ms y con media de 50 ms. La media empieza justo después, a los 98,1 ms.
+- **Qué no cambia con la herencia.** La alta sigue esperando a que la baja termine su sección crítica. La herencia no quita esa espera, pero la acota a la duración de la sección crítica. La media tampoco pierde trabajo: hace sus 196 o 49 ms igual, solo que después.
 
-LEDC a 5 kHz y 13 bits en GPIO5. El pulsador cambia entre apagado (0), medio (4096), máximo (8192) y fade de 0 a máximo en 5 s. Con `led <0-100>` se fija el brillo desde la consola. El máximo es 8192 porque ESP-IDF acepta hasta 2^bits y así el LED queda encendido del todo.
+### Justificación del núcleo y las prioridades de P2
 
-La ISR del pulsador solo guarda el instante y lo manda a una cola; la tarea aplica el antirrebote y cambia el LED, porque las funciones de LEDC no se pueden llamar desde una ISR.
+Las tres van en el núcleo 1 porque el 0 tiene las cargas del Taller 2, con ráfagas de 20 ms y en inanición sin ceder la CPU, y Tmr Svc con prioridad 1. Con prioridades 1, 2 y 3, ninguna otra tarea del núcleo 1 ni sin afinidad queda en ese rango: IDLE1 tiene 0 y AvisoUmbral, MedidaTimers, Informe y la consola van de 5 a 6, todas por encima y trabajando solo un momento cada vez. Para conseguirlo se subieron Informe (1 → 6), MedidaTimers (3 → 5) y AvisoUmbral (3 → 5).
 
-Lo que no funcionó / terminado después: al pasar de máximo a fade no se veía el cambio, porque el fade arrancaba sin que el duty llegara a ponerse a 0. Se arregló poniendo el duty a 0 y esperando un tick (`vTaskDelay(1)`) antes de lanzar el fade. Después del taller también se corrigió la condición del ciclo del pulsador, que volvía a apagado sin llegar a fade. La extensión del potenciómetro no se hizo.
+### Lo que no llegó a funcionar / terminado después
 
-## P4 — esp_timer frente a temporizador de FreeRTOS
+En la primera tanda, AvisoUmbral (P1) tenía prioridad 3 en el núcleo 1, dentro del rango de P2. Se despertaba cada 97 ms y podía meterse en la prueba. Se subió a 5 y se repitieron todas las pruebas. Los resultados guardados son los de después del cambio. Por lo demás, la prueba funcionó con los dos cerrojos y los dos cálculos de la media.
 
-Una alarma `esp_timer` y un temporizador software de FreeRTOS, los dos a 10 ms. Sus respuestas solo mandan la marca de tiempo a una cola, y la tarea MedidaTimers (núcleo 1) calcula el jitter de cada uno.
+## P3 — De la rutina de interrupción a la tarea
 
-| Temporizador | Carga | Medio | Mín | Máx | Jitter | Rebases |
-|---|---|---|---|---|---|---|
-| esp_timer ([captura](resultados/P4.6_timers_parada.png)) | No | 10,0 | 9,9 | 10,0 | 6 µs | 0 |
-| FreeRTOS ([captura](resultados/P4.6_timers_parada.png)) | No | 9,9 | 9,9 | 10,0 | 28 µs | 0 |
-| esp_timer ([captura](resultados/P4.6_timers_turnos.png)) | Sí | 10,0 | 9,9 | 10,0 | 6 µs | 0 |
-| FreeRTOS ([captura](resultados/P4.6_timers_turnos.png)) | Sí | 10,0 | 0,0 | 31,0 | 31 ms | 11 |
+_(Pendiente de redactar.)_
 
-`esp_timer` no nota la carga porque su tarea tiene prioridad 22. El de FreeRTOS lo ejecuta Tmr Svc, con prioridad 1 en el mismo núcleo que las cargas, así que espera a que terminen y luego dispara los atrasados seguidos (por eso el mínimo de 0 ms). No se perdió ningún evento en la cola.
+## P4 — Colas
 
-En la [sesión de consola](resultados/integracion_sesion_consola.png) se cambia el periodo a 20 ms con carga y se piden los resúmenes: esp_timer sigue sin jitter y el de FreeRTOS tiene 30 ms. También se cambia el brillo del LED con `led 50` y `led 0`.
-
+_(Pendiente de redactar.)_
 
 ## Lista de tareas y reparto del procesador
 
-El comando `tareas` imprime `vTaskList()` y `vTaskGetRunTimeStats()`. Hicimos dos capturas separadas unos 10 s en cada modo ([parada](resultados/integracion_tareas_parada.png), [turnos](resultados/integracion_tareas_turnos.png)); la carga de un núcleo en ese intervalo es el 100 % menos lo que ocupó su IDLE.
+[Lista de tareas](resultados/T3_P2_tareas.txt) ([captura](resultados/T3_P2_tareas.png)), con todo el programa en marcha y la carga en parada. IDLE0 se llevó el 98 % y IDLE1 el 97 %, así que la carga es de un 2 % en el núcleo 0 y un 3 % en el 1. Las tres tareas de P2 están en el núcleo 1 con prioridades 1, 2 y 3. Pulsador sigue en el núcleo 0. _(Pendiente: repetir la captura cuando estén P3 y P4, para comprobar el núcleo del pulsador y de la guardiana.)_
 
-| Modo | Núcleo 0 | Núcleo 1 |
-|---|:---:|:---:|
-| Parada | ~1 % | ~5 % |
-| Turnos | ~65 % | ~4 % |
+## Arquitectura de la idea de proyecto
 
-Las tareas propias están casi siempre bloqueadas (B), con la prioridad y el núcleo que les damos en el código (la consola sale con -1 porque no tiene afinidad) y con más de 1600 bytes de pila libres. En turnos, Tarea1 y Tarea2 se llevan el núcleo 0 y el 1 no cambia. No llega al 85 % (2 × 20/47) porque la ráfaga de 20 ms se mide con el reloj: cuando las dos calculan a la vez se reparten la CPU.
-
-[Sesión de consola](resultados/integracion_sesion_consola.png) con `h`, `r`, `periodo 20`, `resumen`, `led 50`, `led 0`, `periodo 10` y `p` (se han quitado los mensajes periódicos para que se lea).
+_(Pendiente: un esbozo por integrante.)_
 
 ## Fuentes y herramientas
 
-- Guion del taller y documentación de ESP-IDF (LEDC, esp_timer, FreeRTOS).
+- Guion del taller y documentación de ESP-IDF y FreeRTOS (semáforos, mutex, notificaciones de tarea).
 - API del BME280 de Bosch Sensortec (`components/bme280`).
-- Asistente de IA como ayuda para revisar y corregir el código, así como para redactar este README.
-
-## Lo que no llegó a funcionar
-
-En P3, el paso de máximo a fade no se veía hasta añadir una espera de un tick antes del fade.
+- Componentes propios de los Talleres 1 y 2.
+- **Claude Code (Anthropic)**
+  - comentó las trazas periódicas de `Ejercicio1.c` y `Ejercicio4.c`;
+  - redactó este README a partir de los resultados medidos.

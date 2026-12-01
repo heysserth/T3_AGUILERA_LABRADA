@@ -1,0 +1,106 @@
+inv s
+-----------------BAJA-------------------
+Cerrojo: Semaforo 
+Tiempo que toma el cerrojo (baja): 293923
+Prioridad baja con cerrojo: 1
+Prioridad baja despues del cerrojo: 1
+-----------------ALTA-------------------
+Espera de la alta: 293909 
+-----------------MEDIA-------------------
+Tiempo que empieza la tarea media desde que se la alta pide el cerrojo: 43
+Tiempo que termina la tarea media desde que se la alta pide el cerrojo: 195957
+-----------------FIN--------------------
+Plazo vencido: 0
+> inv s
+-----------------BAJA-------------------
+Cerrojo: Semaforo 
+Tiempo que toma el cerrojo (baja): 293894
+Prioridad baja con cerrojo: 1
+Prioridad baja despues del cerrojo: 1
+-----------------ALTA-------------------
+Espera de la alta: 293892 
+-----------------MEDIA-------------------
+Tiempo que empieza la tarea media desde que se la alta pide el cerrojo: 35
+Tiempo que termina la tarea media desde que se la alta pide el cerrojo: 195908
+-----------------FIN--------------------
+Plazo vencido: 0
+> inv s
+-----------------BAJA-------------------
+Cerrojo: Semaforo 
+Tiempo que toma el cerrojo (baja): 293926
+Prioridad baja con cerrojo: 1
+Prioridad baja despues del cerrojo: 1
+-----------------ALTA-------------------
+Espera de la alta: 293924 
+-----------------MEDIA-------------------
+Tiempo que empieza la tarea media desde que se la alta pide el cerrojo: 38
+Tiempo que termina la tarea media desde que se la alta pide el cerrojo: 195941
+-----------------FIN--------------------
+Plazo vencido: 0
+> inv m
+-----------------BAJA-------------------
+Cerrojo: Mutex 
+Tiempo que toma el cerrojo (baja): 98014
+Prioridad baja con cerrojo: 3
+Prioridad baja despues del cerrojo: 1
+-----------------ALTA-------------------
+Espera de la alta: 98022 
+-----------------MEDIA-------------------
+Tiempo que empieza la tarea media desde que se la alta pide el cerrojo: 98074
+Tiempo que termina la tarea media desde que se la alta pide el cerrojo: 293901
+-----------------FIN--------------------
+Plazo vencido: 0
+> inv m
+-----------------BAJA-------------------
+Cerrojo: Mutex 
+Tiempo que toma el cerrojo (baja): 98003
+Prioridad baja con cerrojo: 3
+Prioridad baja despues del cerrojo: 1
+-----------------ALTA-------------------
+Espera de la alta: 98004 
+-----------------MEDIA-------------------
+Tiempo que empieza la tarea media desde que se la alta pide el cerrojo: 98061
+Tiempo que termina la tarea media desde que se la alta pide el cerrojo: 293896
+-----------------FIN--------------------
+Plazo vencido: 0
+> invm 
+Comando no reconocido: 'invm'. Escriba 'h' para ver la lista.
+> inv m
+-----------------BAJA-------------------
+Cerrojo: Mutex 
+Tiempo que toma el cerrojo (baja): 98035
+Prioridad baja con cerrojo: 3
+Prioridad baja despues del cerrojo: 1
+-----------------ALTA-------------------
+Espera de la alta: 98038 
+-----------------MEDIA-------------------
+Tiempo que empieza la tarea media desde que se la alta pide el cerrojo: 98090
+Tiempo que termina la tarea media desde que se la alta pide el cerrojo: 293952
+-----------------FIN--------------------
+Plazo vencido: 0
+> inv s 100 50
+-----------------BAJA-------------------
+Cerrojo: Semaforo 
+Tiempo que toma el cerrojo (baja): 147036
+Prioridad baja con cerrojo: 1
+Prioridad baja despues del cerrojo: 1
+-----------------ALTA-------------------
+Espera de la alta: 147030 
+-----------------MEDIA-------------------
+Tiempo que empieza la tarea media desde que se la alta pide el cerrojo: 38
+Tiempo que termina la tarea media desde que se la alta pide el cerrojo: 49040
+-----------------FIN--------------------
+Plazo vencido: 0
+> inv m 100 50
+-----------------BAJA-------------------
+Cerrojo: Mutex 
+Tiempo que toma el cerrojo (baja): 98043
+Prioridad baja con cerrojo: 3
+Prioridad baja despues del cerrojo: 1
+-----------------ALTA-------------------
+Espera de la alta: 98041 
+-----------------MEDIA-------------------
+Tiempo que empieza la tarea media desde que se la alta pide el cerrojo: 98098
+Tiempo que termina la tarea media desde que se la alta pide el cerrojo: 147053
+-----------------FIN--------------------
+Plazo vencido: 0
