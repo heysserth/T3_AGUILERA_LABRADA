@@ -102,7 +102,24 @@ _(Pendiente: filas de P3 y P4 del Taller 3.)_
 
 ## P1 — Recurso compartido
 
-_(Pendiente de redactar.)_
+Explicar el tiempo de plazo ticks
+
+T3_P1_sin_mutex.
+El sensor realiza una lectura cada 100ms, mientras que la duración de la escritura es de 30ms (10ms x 3), por lo que el 30% del tiempo el registro está en proceso de escritura.
+
+Durante un minuto (60000ms) el sensor realiza 60000/100 = 600 escrituras, sin embargo, la tarea aviso hace 60000/97 = 618 lecturas.
+De esas 618 lecturas, el 30% coinciden con el registro a medias, por lo que hay 618 x 0.3 = 185 lecturas mezcladas
+
+T3_P1_con_mutex.
+Solo vence el plazo de lectura porque se ha definido un umbral de 20ms y la escritura dura 30ms. Si la tarea de aviso llega en los primeros 10ms de la escritura, superará el umbral establecido aumentando el contador de plazos de escritura vencidos.
+
+Los 10ms solo suponen el 10% de cada ciclo de lectura del sensor.
+De nuevo, en un minuto (60000ms) el sensor realiza 60000/100 = 600 escrituras, sin embargo, la tarea aviso hace 60000/97 = 618 lecturas.
+De esas 618 lecturas, el 10% coinciden con el registro a medias, por lo que hay 618 x 0.1 = 62 plazos vencidos
+
+El plazo de escritura no se vence porque el sensor tiene un plazo de 50ms y lo único que hace es una copia.
+
+Tampoco aparecen mezclas gracias al mutex
 
 ## P2 — Inversión de prioridad
 

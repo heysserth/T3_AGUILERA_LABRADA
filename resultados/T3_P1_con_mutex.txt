@@ -1,0 +1,74 @@
+> p1_espera 10
+Espera entre campos: 10 ms (escritura total: 30 ms)
+> p1_mutex 1
+Mutex P1: ACTIVADO
+> E (735563) registro: Error al leer el registro
+E (735660) registro: Error al leer el registro
+E (735757) registro: Error al leer el registro
+E (738764) registro: Error al leer el registro
+p1E (738861) registro: Error al leer el registro
+_reseE (738958) registro: Error al leer el registro
+t
+Cuentas P1 puestas a cero.
+> E (741965) registro: Error al leer el registro
+E (742062) registro: Error al leer el registro
+E (742159) registro: Error al leer el registro
+E (745263) registro: Error al leer el registro
+E (745360) registro: Error al leer el registro
+E (745457) registro: Error al leer el registro
+E (748464) registro: Error al leer el registro
+E (748561) registro: Error al leer el registro
+E (748658) registro: Error al leer el registro
+E (751665) registro: Error al leer el registro
+E (751762) registro: Error al leer el registro
+E (751859) registro: Error al leer el registro
+E (754963) registro: Error al leer el registro
+E (755060) registro: Error al leer el registro
+E (755157) registro: Error al leer el registro
+E (758164) registro: Error al leer el registro
+E (758261) registro: Error al leer el registro
+E (758358) registro: Error al leer el registro
+E (761365) registro: Error al leer el registro
+E (761462) registro: Error al leer el registro
+E (761559) registro: Error al leer el registro
+E (764663) registro: Error al leer el registro
+E (764760) registro: Error al leer el registro
+E (764857) registro: Error al leer el registro
+E (767864) registro: Error al leer el registro
+E (767961) registro: Error al leer el registro
+E (768058) registro: Error al leer el registro
+E (771065) registro: Error al leer el registro
+E (771162) registro: Error al leer el registro
+E (771259) registro: Error al leer el registro
+E (774363) registro: Error al leer el registro
+E (774460) registro: Error al leer el registro
+E (774557) registro: Error al leer el registro
+E (777564) registro: Error al leer el registro
+E (777661) registro: Error al leer el registro
+E (777758) registro: Error al leer el registro
+E (780765) registro: Error al leer el registro
+E (780862) registro: Error al leer el registro
+E (780959) registro: Error al leer el registro
+E (784063) registro: Error al leer el registro
+E (784160) registro: Error al leer el registro
+E (784257) registro: Error al leer el registro
+E (787264) registro: Error al leer el registro
+E (787361) registro: Error al leer el registro
+E (787458) registro: Error al leer el registro
+E (790465) registro: Error al leer el registro
+E (790562) registro: Error al leer el registro
+E (790659) registro: Error al leer el registro
+E (793763) registro: Error al leer el registro
+E (793860) registro: Error al leer el registro
+E (793957) registro: Error al leer el registro
+E (796964) registro: Error al leer el registro
+E (797061) registro: Error al leer el registro
+E (797158) registro: Error al leer el registro
+E (800165) registro: Error al leer el registro
+E (800262) registro: Error al leer el registro
+E (800359) registro: Error al leer el registro
+p1_cuentas
+--- Cuentas P1 (CON MUTEX, espera: 10 ms) ---
+  Lecturas mezcladas:          0
+  Plazos vencidos (escritura): 0
+  Plazos vencidos (lectura):   57

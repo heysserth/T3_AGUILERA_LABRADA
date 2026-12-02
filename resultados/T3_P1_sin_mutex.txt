@@ -1,0 +1,11 @@
+> p1_mutex 0
+Mutex P1: DESACTIVADO
+> p1_espera 10
+Espera entre campos: 10 ms (escritura total: 30 ms)
+> p1_reset
+Cuentas P1 puestas a cero.
+> p1_cuentas
+--- Cuentas P1 (SIN MUTEX, espera: 10 ms) ---
+  Lecturas mezcladas:          184
+  Plazos vencidos (escritura): 0
+  Plazos vencidos (lectura):   0
