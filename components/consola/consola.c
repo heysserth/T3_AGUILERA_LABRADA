@@ -17,9 +17,37 @@ static size_t    s_num_comandos = 0;
 static void cmd_ayuda_builtin(char *args)
 {
     (void)args;
-    printf("\nComandos disponibles:\n");
+    /* Column width = longest command name, so the table stays aligned */
+    int ancho = (int)strlen("Comando");
     for (size_t i = 0; i < s_num_comandos; i++) {
-        printf("  %-8s - %s\n", s_comandos[i].nombre, s_comandos[i].ayuda);
+        int largo = (int)strlen(s_comandos[i].nombre);
+        if (largo > ancho) {
+            ancho = largo;
+        }
+    }
+
+    printf("\nComandos disponibles:\n\n");
+    printf("  %-*s | %s\n", ancho, "Comando", "Descripcion");
+    printf("  ");
+    for (int i = 0; i < ancho; i++) {
+        printf("-");
+    }
+    printf("-+------------------------------------------\n");
+    /* Print sorted by description. Sort a list of indexes (insertion sort)
+     * so the command table itself keeps its order. */
+    size_t orden[CONSOLA_MAX_COMANDOS];
+    for (size_t i = 0; i < s_num_comandos; i++) {
+        size_t j = i;
+        while (j > 0 && strcmp(s_comandos[orden[j - 1]].ayuda, s_comandos[i].ayuda) > 0) {
+            orden[j] = orden[j - 1];
+            j--;
+        }
+        orden[j] = i;
+    }
+
+    for (size_t i = 0; i < s_num_comandos; i++) {
+        const comando_t *c = &s_comandos[orden[i]];
+        printf("  %-*s | %s\n", ancho, c->nombre, c->ayuda);
     }
     printf("\n");
 }
