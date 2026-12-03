@@ -247,12 +247,15 @@ void run_ejercicio4(void) {
   xTimerStart(s_timer_sw, portMAX_DELAY); // Arranca el temporizador software
 
   // Comandos de consola
-  consola_registrar_comando("periodo",
-                            "Cambia el periodo de los timers (ej: periodo 20)",
-                            cmd_periodo_fn);
   consola_registrar_comando(
-      "led", "Cambia el ciclo de trabajo del LED (ej: led 50)", cmd_led_fn);
-  consola_registrar_comando("resumen",
-                            "Muestra el resumen actual de jitter de los timers",
-                            cmd_resumen_fn);
+      "periodo",
+      "Practica 2 P4 => Cambia el periodo de los timers (ej: periodo 20)",
+      cmd_periodo_fn);
+  consola_registrar_comando(
+      "led", "Practica 2 P4 => Cambia el ciclo de trabajo del LED (ej: led 50)",
+      cmd_led_fn);
+  consola_registrar_comando(
+      "resumen",
+      "Practica 2 P4 => Muestra el resumen actual de jitter de los timers",
+      cmd_resumen_fn);
 }

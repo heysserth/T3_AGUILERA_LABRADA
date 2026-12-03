@@ -49,25 +49,7 @@ idf.py -p <puerto> flash monitor
 
 ## Tareas
 
-Prioridad, núcleo y pila mínima libre tomados de la [lista de tareas](resultados/T3_P2_tareas.txt) ([captura](resultados/T3_P2_tareas.png)).
-
-| Tarea | Prioridad | Periodo | Núcleo | Pila (B) | Mín. libre (B) | Por qué esa prioridad |
-|---|:---:|---|:---:|:---:|:---:|---|
-| consola | 6 | — (espera teclas) | cualquiera | 4096 | 2736 | Que responda aunque haya carga; casi siempre bloqueada |
-| Informe | 6 | 1 s | 1 | 3072 | 2456 | Por encima de P2; se despierta un instante y vuelve a dormir |
-| AvisoUmbral | 5 | 97 ms | 1 | 3072 | 2392 | Por encima de P2; lee el registro y vuelve a dormir |
-| MedidaTimers | 5 | — (eventos) | 1 | 3072 | 2332 | Por encima de P2; trabaja poco por evento |
-| Sensor | 4 | 100 ms | 0 | 3072 | 2140 | Por encima de las cargas para que no le retrasen |
-| Tarea1 | 3 (2 en turnos) | 47 ms | 0 | 3072 | 2424 | Carga del Taller 2 |
-| Tarea2 | 2 | 47 ms | 0 | 3072 | 2416 | Carga del Taller 2 |
-| Pulsador | 3 | — (eventos) | 0 | 3072 | 2288 | Despierta con eventos y trabaja poco |
-| Tarea: alta (P2) | 3 | — (aviso) | 1 | 3072 | 2348 | Prueba de inversión, ver P2 |
-| Tarea: media (P2) | 2 | — (aviso) | 1 | 3072 | 2336 | Prueba de inversión, ver P2 |
-| Tarea: baja (P2) | 1 | — (aviso) | 1 | 3072 | 2340 | Prueba de inversión, ver P2 |
-| esp_timer (sistema) | 22 | — | 0 | 3584 | 3396 | Fijada por ESP-IDF |
-| Tmr Svc (sistema) | 1 | — | 0 | 2048 | 1360 | Por defecto de FreeRTOS |
-
-Todas las tareas propias tienen más de 2000 bytes de pila libres. Las tres de P2 salen con estado `S` porque esperan su aviso con `portMAX_DELAY`, y FreeRTOS muestra así a una tarea bloqueada sin plazo; no están suspendidas con `vTaskSuspend()`.
+_(Reescribir cuando esté P4.)_
 
 ## Recursos y mecanismos
 
@@ -82,9 +64,14 @@ Todas las tareas propias tienen más de 2000 bytes de pila libres. Las tres de P
 | Marcas de los temporizadores (T2) | Respuestas de `esp_timer` y de FreeRTOS | MedidaTimers | Cola de 32 mensajes | Las respuestas no pueden bloquearse | 0: si está llena, se cuenta la pérdida |
 | Modo de carga (T2) | consola | Tarea1, Tarea2, MedidaTimers | Un solo escritor (`volatile`) | Una sola variable que solo escribe la consola | — |
 
-_(Pendiente: filas de P3 y P4 del Taller 3.)_
+| Aviso del pulsador (P3) | ISR del pulsador | Pulsador | Semáforo binario `aviso` | Aviso de la ISR a la tarea, sustituye a la cola del Taller 2 | Tarea: sin plazo |
+| Instante del flanco (P3) | ISR del pulsador | Pulsador | Un solo escritor, 32 bits | Se escribe y se lee en una instrucción; la ISR solo lo escribe con el semáforo vacío | — |
+| Estadísticas de latencia (P3) | Pulsador; consola (`lat_reset`) | consola (`lat`) | Mutex `mutex_lat` | Cuatro valores que se leen y se ponen a cero juntos | Sin plazo |
+| Contador de flancos (P3) | ISR del pulsador | consola (`flancos`) | Un solo escritor | La consola guarda el valor base en vez de escribir el contador | — |
 
-**Orden de los cerrojos.** Ningún código toma un cerrojo mientras tiene otro: el registro de P1 se copia y se suelta antes de escribir nada, y en P2 la baja y la alta solo toman `cerrojo_actual`. Mientras lo tienen, solo envían notificaciones y dan `fin_prueba`, que no bloquean. Como nunca se espera un cerrojo teniendo otro, no puede haber interbloqueo. Además, ninguna tarea escribe trazas con un cerrojo propio tomado.
+_(Pendiente: filas de P4.)_
+
+**Orden de los cerrojos.** Ningún código toma un cerrojo mientras tiene otro: el registro de P1 se copia y se suelta antes de escribir nada, en P2 la baja y la alta solo toman `cerrojo_actual`, y en P3 `mutex_lat` solo protege la actualización o la copia de las estadísticas. Mientras lo tienen, solo envían notificaciones y dan `fin_prueba`, que no bloquean. Como nunca se espera un cerrojo teniendo otro, no puede haber interbloqueo. Además, ninguna tarea escribe trazas con un cerrojo propio tomado.
 
 ## Comandos de consola
 
@@ -96,6 +83,8 @@ _(Pendiente: filas de P3 y P4 del Taller 3.)_
 | `periodo <ms>` | Cambia el periodo de los dos temporizadores |
 | `resumen` | Resumen actual de los temporizadores |
 | `led <0-100>` | Brillo del LED en % |
+| `lat` / `lat_reset` | Latencia ISR → tarea (mín., media, máx.) y su puesta a cero |
+| `flancos` / `flancos0` | Flancos vistos por la ISR y su puesta a cero |
 | `tareas` | Lista de tareas (`vTaskList`) y reparto del procesador (`vTaskGetRunTimeStats`) |
 | `p1_estado` | Última medida guardada en el registro de P1 |
 | `inv <s\|m> [baja_ms] [media_ms]` | Prueba de inversión con semáforo (`s`) o mutex (`m`). Por defecto 100 y 200 ms; cada uno entre 1 y 300 |
@@ -166,7 +155,22 @@ En la primera tanda, AvisoUmbral (P1) tenía prioridad 3 en el núcleo 1, dentro
 
 ## P3 — De la rutina de interrupción a la tarea
 
-_(Pendiente de redactar.)_
+La ISR del pulsador (`components/ejercicio3/Ejercicio3.c`) ya no usa la cola del Taller 2: avisa a la tarea con un semáforo binario y sale con `portYIELD_FROM_ISR`. Si el semáforo está vacío, guarda antes el instante del flanco en 32 bits; si no, es un rebote de un aviso que la tarea aún no ha recogido y no lo toca. La tarea toma el semáforo sin plazo, lee primero el instante y después su reloj, y la resta es la latencia. Si el semáforo ya estaba dado antes de tomarlo, la tarea estaba ocupada y esa muestra no cuenta. Después aplica el mismo antirrebote que antes. El comando `led` ahora cambia el brillo directamente, ya que no hay cola.
+
+La tarea va en el núcleo 0, que es donde se instala la ISR desde `app_main`, con prioridad 7: por encima de Tarea1 (3 en inanición), Sensor (4) y la consola (6, sin afinidad).
+
+**Resultados** ([registro](resultados/T3_P3_latencia.txt), [captura](resultados/T3_P3_latencia.png)):
+
+| Carga | Pulsaciones | Flancos | Latencia mín. / media / máx. |
+|---|:---:|:---:|:---:|
+| Parada | 10 | 16 | 13 / 13 / 16 µs |
+| Inanición | 11 | 19 | 13 / 13 / 17 µs |
+
+La latencia es unas 75 veces menor que el tick (1 ms), porque `portYIELD_FROM_ISR` pasa a la tarea al salir de la ISR sin esperar al siguiente tick. Con inanición apenas cambia: Tarea1 tiene prioridad 3 y la tarea del pulsador la desaloja nada más llegar el aviso. La alargarían quitar `portYIELD_FROM_ISR` (hasta un tick más), poner la tarea en el otro núcleo (aviso entre núcleos) o una tarea más prioritaria o una sección crítica en el núcleo 0. Hay más flancos que pulsaciones por los rebotes, y el LED cambia una vez por pulsación. Tras `flancos0` el contador queda en 0 y el programa sigue funcionando.
+
+**Protección del contador de flancos.** Solo lo escribe la ISR. La consola no lo pone a cero: guarda su valor en `flancos_base` y muestra la diferencia. Si la consola lo pusiera a cero, un flanco que llegase entre su lectura y la escritura se perdería; con un solo escritor eso no puede pasar y no hace falta sección crítica.
+
+**Lo que no llegó a funcionar / terminado después.** Nada pendiente. En una primera versión el antirrebote estaba dentro de la condición de tarea no ocupada, lo que habría perdido pulsaciones; se corrigió al revisar el código, antes de probarlo en la placa.
 
 ## P4 — Colas
 

@@ -105,10 +105,12 @@ void run_ejercicio1(void) {
                           PRIORIDAD_tarea_informe, NULL, 1);
 
   // Registramos cada modo directamente como comando
-  consola_registrar_comando("p", "Modo parada", cmd_parada);
-  consola_registrar_comando("t", "Modo turnos", cmd_turnos);
-  consola_registrar_comando("i", "Modo inanicion", cmd_inanicion);
-  consola_registrar_comando("c", "Modo corregida", cmd_corregida);
+  consola_registrar_comando("p", "Practica 2 P1 => Modo parada", cmd_parada);
+  consola_registrar_comando("t", "Practica 2 P1 => Modo turnos", cmd_turnos);
+  consola_registrar_comando("i", "Practica 2 P1 => Modo inanicion",
+                            cmd_inanicion);
+  consola_registrar_comando("c", "Practica 2 P1 => Modo corregida",
+                            cmd_corregida);
 
   consola_iniciar(6); /* Prioridad 6 de FreeRTOS */
 }

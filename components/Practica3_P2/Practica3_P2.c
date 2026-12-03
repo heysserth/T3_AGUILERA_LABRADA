@@ -233,6 +233,7 @@ void run_practica3_p2(void) {
   xTaskCreatePinnedToCore(tarea_alta, "Tarea: alta", 3072, NULL,
                           PRIORIDAD_tarea_alta, &task_alta_handle, nucleo);
 
-  consola_registrar_comando("inv", "Inversion: inv <s|m> [baja_ms] [media_ms]",
-                            cmd_inv);
+  consola_registrar_comando(
+      "inv", "Practica 3 P2 => Inversion: inv <s|m> [baja_ms] [media_ms]",
+      cmd_inv);
 }

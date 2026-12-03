@@ -163,7 +163,7 @@ void run_ejercicio2(void) {
   ESP_LOGI(TAG, "Iniciando sensor BME280 y tarea de medida periodica...");
   bme280_port_iniciar(PIN_I2C_SDA, PIN_I2C_SCL, BME280_I2C_ADDR);
 
-  consola_registrar_comando("r", "Ultimo resumen de cada modo",
+  consola_registrar_comando("r", "Practica 2 P2 => Ultimo resumen de cada modo",
                             cmd_ultimo_resumen);
 
   xTaskCreatePinnedToCore(tarea_sensor, "Sensor", 3072, NULL, PRIORIDAD_SENSOR,

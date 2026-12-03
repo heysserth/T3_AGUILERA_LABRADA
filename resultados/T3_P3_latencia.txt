@@ -1,0 +1,294 @@
+> flancos
+Flancos ISR: 649
+> lat0
+Comando no reconocido: 'lat0'. Escriba 'h' para ver la lista.
+> lat0
+Comando no reconocido: 'lat0'. Escriba 'h' para ver la lista.
+> lat_reset
+Latencias reiniciadas
+> flancos0
+Flancos ISR reseteados
+> I (277525) P3: Modo actual : MEDIO
+I (278152) P3: Modo actual : MAXIMO
+I (278743) P3: Modo actual : FADE
+I (279428) P3: Modo actual : APAGADO
+I (280093) P3: Modo actual : MEDIO
+I (280912) P3: Modo actual : MAXIMO
+I (281480) P3: Modo actual : FADE
+I (282194) P3: Modo actual : APAGADO
+I (282856) P3: Modo actual : MEDIO
+I (283487) P3: Modo actual : MAXIMO
+lat
+Latencia minima: 13, maxima: 16, media: 13
+> flancos
+Flancos ISR: 16
+> i
+Modo: inanicion
+> lat0
+Comando no reconocido: 'lat0'. Escriba 'h' para ver la lista.
+> E (307037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (307037) task_wdt:  - IDLE0 (CPU 0)
+E (307037) task_wdt: Tasks currently running:
+E (307037) task_wdt: CPU 0: Tarea1
+E (307037) task_wdt: CPU 1: IDLE1
+E (307037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+E (312037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (312037) task_wdt:  - IDLE0 (CPU 0)
+E (312037) task_wdt: Tasks currently running:
+E (312037) task_wdt: CPU 0: Tarea1
+E (312037) task_wdt: CPU 1: IDLE1
+E (312037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+E (317037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (317037) task_wdt:  - IDLE0 (CPU 0)
+E (317037) task_wdt: Tasks currently running:
+E (317037) task_wdt: CPU 0: Tarea1
+E (317037) task_wdt: CPU 1: IDLE1
+E (317037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+E (322037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (322037) task_wdt:  - IDLE0 (CPU 0)
+E (322037) task_wdt: Tasks currently running:
+E (322037) task_wdt: CPU 0: Tarea1
+E (322037) task_wdt: CPU 1: IDLE1
+E (322037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+lat_reset
+Latencias reiniciadas
+> E (327037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (327037) task_wdt:  - IDLE0 (CPU 0)
+E (327037) task_wdt: Tasks currently running:
+E (327037) task_wdt: CPU 0: Tarea1
+E (327037) task_wdt: CPU 1: IDLE1
+E (327037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+E (332037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (332037) task_wdt:  - IDLE0 (CPU 0)
+E (332037) task_wdt: Tasks currently running:
+E (332037) task_wdt: CPU 0: Tarea1
+E (332037) task_wdt: CPU 1: IDLE1
+E (332037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+E (337037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (337037) task_wdt:  - IDLE0 (CPU 0)
+E (337037) task_wdt: Tasks currently running:
+E (337037) task_wdt: CPU 0: Tarea1
+E (337037) task_wdt: CPU 1: IDLE1
+E (337037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+flancos0
+Flancos ISR reseteados
+> E (342037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (342037) task_wdt:  - IDLE0 (CPU 0)
+E (342037) task_wdt: Tasks currently running:
+E (342037) task_wdt: CPU 0: Tarea1
+E (342037) task_wdt: CPU 1: IDLE1
+E (342037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+I (344136) P3: Modo actual : FADE
+I (344540) P3: Modo actual : APAGADO
+I (344901) P3: Modo actual : MEDIO
+I (345209) P3: Modo actual : MAXIMO
+I (345538) P3: Modo actual : FADE
+I (346162) P3: Modo actual : APAGADO
+I (346746) P3: Modo actual : MEDIO
+E (347037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (347037) task_wdt:  - IDLE0 (CPU 0)
+E (347037) task_wdt: Tasks currently running:
+E (347037) task_wdt: CPU 0: Tarea1
+E (347037) task_wdt: CPU 1: IDLE1
+E (347037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+I (347163) P3: Modo actual : MAXIMO
+I (347672) P3: Modo actual : FADE
+I (348027) P3: Modo actual : APAGADO
+I (348427) P3: Modo actual : MEDIO
+E (352037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (352037) task_wdt:  - IDLE0 (CPU 0)
+E (352037) task_wdt: Tasks currently running:
+E (352037) task_wdt: CPU 0: Tarea1
+E (352037) task_wdt: CPU 1: IDLE1
+E (352037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+latE (357037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (357037) task_wdt:  - IDLE0 (CPU 0)
+E (357037) task_wdt: Tasks currently running:
+E (357037) task_wdt: CPU 0: Tarea1
+E (357037) task_wdt: CPU 1: IDLE1
+E (357037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+
+Comando no reconocido: 'lat'. Escriba 'h' para ver la lista.
+> lat
+Latencia minima: 13, maxima: 17, media: 13
+> flancos
+Flancos ISR: 19
+> E (362037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (362037) task_wdt:  - IDLE0 (CPU 0)
+E (362037) task_wdt: Tasks currently running:
+E (362037) task_wdt: CPU 0: Tarea1
+E (362037) task_wdt: CPU 1: IDLE1
+E (362037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+E (367037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (367037) task_wdt:  - IDLE0 (CPU 0)
+E (367037) task_wdt: Tasks currently running:
+E (367037) task_wdt: CPU 0: Tarea1
+E (367037) task_wdt: CPU 1: IDLE1
+E (367037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+E (372037) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (372037) task_wdt:  - IDLE0 (CPU 0)
+E (372037) task_wdt: Tasks currently running:
+E (372037) task_wdt: CPU 0: Tarea1
+E (372037) task_wdt: CPU 1: IDLE1
+E (372037) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x420120A2:0x3FC926E0 0x420124B4:0x3FC92700 0x40377461:0x3FC92730 0x403798E4:0x3FCEB140 0x40376ADA:0x3FCEB160 0x4200ABE7:0x3FCEB180 0x4201A6D6:0x3FCEB1A0
+--- 0x420120a2: task_wdt_timeout_handling at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:436
+--- 0x420124b4: task_wdt_isr at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_system/task_wdt/task_wdt.c:509
+--- 0x40377461: _xt_lowint1 at /Users/heysser/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+--- 0x403798e4: systimer_ll_counter_snapshot at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/esp32s3/include/hal/systimer_ll.h:116(inlined by) systimer_hal_get_counter_value at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_hal_systimer/systimer_hal.c:48
+--- 0x40376ada: esp_timer_impl_get_time at /Users/heysser/.espressif/v6.1/esp-idf/components/esp_timer/src/esp_timer_impl_systimer.c:72
+--- 0x4200abe7: tarea_carga_1 at /Users/heysser/Documents/Master/Sistemas_empotrados/proyectos/T3_AGUILERA_LABRADA/components/ejercicio1/Ejercicio1.c:33
+--- 0x4201a6d6: vPortTaskWrapper at /Users/heysser/.espressif/v6.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+p
+Modo: parada
+> flancos0
+Flancos ISR reseteados
+> flancos
+Flancos ISR: 0
+> I (398129) P3: Modo actual : MAXIMO
