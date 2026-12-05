@@ -1,0 +1,28 @@
+[SENSOR] Medida #603 (60409967 us)
+[PULSADOR] Flanco #38 (60494300 us)
+[SENSOR] Medida #604 (60509998 us)
+I (60747) P3: Modo actual : FADE
+[PULSADOR] Flanco #39 (60600872 us)
+[PULSADOR] Flanco #40 (60600899 us)
+[SENSOR] Medida #605 (60610117 us)
+[PULSADOR] Flanco #41 (60709600 us)
+[SENSOR] Medida #606 (60710008 us)
+[SENSOR] Medida #607 (60809975 us)
+[SENSOR] Medida #608 (60909965 us)
+[SENSOR] Medida #609 (61009964 us)
+[SENSOR] Medida #610 (61109968 us)
+[SENSOR] Medida #611 (61209962 us)
+c[SENSOR] Medida #612 (61309967 us)
+[SENSOR] Medida #613 (61409977 us)
+o[SENSOR] Medida #614 (61509971 us)
+l[SENSOR] Medida #615 (61609966 us)
+a[SENSOR] Medida #616 (61709971 us)
+[SENSOR] Medida #617 (61809965 us)
+
+
+--- [CUENTAS DE LA COLA (P4)] ---
+  Sensor   -> envios: 617, fallidos: 0
+  Pulsador -> envios: 41, fallidos: 0
+  Total (envios - fallidos): 658
+  Guardiana recibidos:       658 (en cola ahora: 0)
+  Longitud cola: 16 | Ocupacion maxima: 4

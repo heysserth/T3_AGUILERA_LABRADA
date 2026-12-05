@@ -7,7 +7,7 @@ SEyTR 2026-27 · Máster en Robótica y Automática · UCLM
 - Heysser Aguilera
 - Álvaro Labrada Isidro
 
-Reparto: P2 Heysser. _(Pendiente: completar el reparto de P1, P3 y P4.)_
+Reparto: P1 y P4 Álvaro; P2 y P3 Heysser; integración y documentación conjunta.
 
 ## Punto de partida (Taller 2)
 
@@ -45,11 +45,25 @@ idf.py -p <puerto> flash monitor
 - `components/ejercicio1` … `ejercicio4`: módulos del Taller 2.
 - `components/Practica3_P1`: registro compartido protegido con mutex y tarea de aviso por umbral.
 - `components/Practica3_P2`: prueba de inversión de prioridad.
+- `components/cola`: cola de sucesos, tarea guardiana y comando de cuentas (`P4`).
 - `components/led`, `pulsador`, `bme280` y `consola`.
 
 ## Tareas
 
-_(Reescribir cuando esté P4.)_
+| Tarea | Prio. | Periodo | Núcleo | Pila asignada (B) | Pila libre (B) | Razón de la prioridad |
+|---|---:|---|---:|---:|---:|---|
+| `Pulsador` | 7 | Evento (ISR) | 0 | 3072 | 2312 | Por encima de todas las del núcleo 0 (y consola) para mínima latencia en P3 |
+| `consola` | 6 | 20 ms | -1 | 4096 | 2924 | Por encima de cargas, sensor y guardiana para responder siempre al usuario |
+| `Informe` | 6 | 1000 ms | 1 | 3072 | 2452 | Por encima del rango 1–3 de P2 y fuera del núcleo 0 (como en T2) |
+| `MedidaTimers` | 5 | Evento (10 ms) | 1 | 3072 | 2332 | Por encima del rango 1–3 de P2; ráfagas mínimas en núcleo 1 |
+| `AvisoUmbral` | 5 | 97 ms | 1 | 3072 | 2376 | Lectura rápida cada 97 ms, por encima del rango 1–3 de P2 |
+| `Guardiana` | 4 | Evento (cola) | 1 | 3072 | 2044 | En núcleo 1 para seguir imprimiendo en inanición y por encima de P2 (1–3) |
+| `Sensor` | 4 | 100 ms | 0 | 3072 | 1644 | Por encima de las tareas de carga del núcleo 0 para cumplir su periodo |
+| `Tarea1` | 3 | Continuo / 27 ms | 0 | 3072 | 2420 | Carga principal de T2 en núcleo 0 (baja a 2 en modo turnos) |
+| `Tarea: alta` | 3 | Demanda (`inv`) | 1 | 3072 | 2368 | Tarea alta de P2; sin otras tareas del núcleo 1 en el rango 1–3 |
+| `Tarea2` | 2 | 27 ms | 0 | 3072 | 2428 | Segunda tarea de carga de T2 en núcleo 0 |
+| `Tarea: media` | 2 | Demanda (`inv`) | 1 | 3072 | 2376 | Tarea media de P2 en núcleo 1 |
+| `Tarea: baja` | 1 | Demanda (`inv`) | 1 | 3072 | 2368 | Tarea baja de P2 en núcleo 1 |
 
 ## Recursos y mecanismos
 
@@ -69,7 +83,8 @@ _(Reescribir cuando esté P4.)_
 | Estadísticas de latencia (P3) | Pulsador; consola (`lat_reset`) | consola (`lat`) | Mutex `mutex_lat` | Cuatro valores que se leen y se ponen a cero juntos | Sin plazo |
 | Contador de flancos (P3) | ISR del pulsador | consola (`flancos`) | Un solo escritor | La consola guarda el valor base en vez de escribir el contador | — |
 
-_(Pendiente: filas de P4.)_
+| Sucesos del sensor y pulsador (P4) | Sensor, ISR del pulsador | Guardiana | Cola de 16 mensajes (`estructura_cola_t`: tipo, dato, instante) | Varios productores (uno desde ISR) hacia una tarea dueña de la consola; longitud 16 para absorber una ráfaga de rebotes mientras la guardiana imprime (~5 ms/línea) | Sensor: 0 (descarta y cuenta). ISR: no espera (descarta y cuenta). Guardiana: sin plazo |
+| Contadores de envíos, fallos y ocupación (P4) | Sensor / ISR / Guardiana (cada uno los suyos) | consola (`cola`) | Un solo escritor | Cada contador solo lo modifica un origen o la guardiana; la consola solo los lee | — |
 
 **Orden de los cerrojos.** Ningún código toma un cerrojo mientras tiene otro: el registro de P1 se copia y se suelta antes de escribir nada, en P2 la baja y la alta solo toman `cerrojo_actual`, y en P3 `mutex_lat` solo protege la actualización o la copia de las estadísticas. Mientras lo tienen, solo envían notificaciones y dan `fin_prueba`, que no bloquean. Como nunca se espera un cerrojo teniendo otro, no puede haber interbloqueo. Además, ninguna tarea escribe trazas con un cerrojo propio tomado.
 
@@ -88,27 +103,29 @@ _(Pendiente: filas de P4.)_
 | `tareas` | Lista de tareas (`vTaskList`) y reparto del procesador (`vTaskGetRunTimeStats`) |
 | `p1_estado` | Última medida guardada en el registro de P1 |
 | `inv <s\|m> [baja_ms] [media_ms]` | Prueba de inversión con semáforo (`s`) o mutex (`m`). Por defecto 100 y 200 ms; cada uno entre 1 y 300 |
+| `p1_mutex <0\|1>` | Desactiva (`0`) o activa (`1`) el mutex del registro de P1 |
+| `p1_espera <0-25>` | Fija la espera entre campos en ms para el modo de prueba de P1 |
+| `p1_cuentas` / `p1_reset` | Muestra y pone a cero las lecturas mezcladas y plazos vencidos de P1 |
+| `cola` | Muestra envíos, fallos, recibidos, longitud y ocupación máxima de la cola de P4 |
 
 ## P1 — Recurso compartido
 
-Explicar el tiempo de plazo ticks
+**Lo construido.** La última medida del sensor pasa a ser un recurso compartido privado en `components/Practica3_P1` (`s_registro`), con cuatro campos (`temp`, `pres`, `hum`, `instante`) más un número de secuencia por campo (`seq_*`) y un mutex (`s_mutex`) creado con `xSemaphoreCreateMutex()` en `run_Practica3_p1()`, antes de arrancar la tarea del sensor. Solo se accede mediante `registro_escribir()` (desde `Sensor`, periodo 100 ms) y `registro_leer()` (desde `AvisoUmbral`, periodo fijo de 97 ms con `vTaskDelayUntil()`, y el comando `p1_estado`). Ambas funciones copian el modo (`s_usar_mutex`) al empezar para que un cambio a mitad de operación nunca deje el mutex tomado ni devuelva uno no tomado, y lo devuelven con `xSemaphoreGive()` sin `return` intermedios.
 
-T3_P1_sin_mutex.
-El sensor realiza una lectura cada 100ms, mientras que la duración de la escritura es de 30ms (10ms x 3), por lo que el 30% del tiempo el registro está en proceso de escritura.
+Se usa un mutex y no una sección crítica porque la escritura (con `vTaskDelay()` en el modo de prueba) puede bloquear la tarea, y dentro de una sección crítica no se puede bloquear ni conviene desactivar interrupciones para proteger copias entre tareas. Los periodos de `Sensor` (100 ms) y `AvisoUmbral` (97 ms) son primos entre sí ($\text{mcd} = 1$) para barrer todo el ciclo de escritura y no caer siempre en los mismos puntos.
 
-Durante un minuto (60000ms) el sensor realiza 60000/100 = 600 escrituras, sin embargo, la tarea aviso hace 60000/97 = 618 lecturas.
-De esas 618 lecturas, el 30% coinciden con el registro a medias, por lo que hay 618 x 0.3 = 185 lecturas mezcladas
+**Elección de plazos del mutex.** Se fijó **50 ms** en escritura (la mitad del periodo de 100 ms de `Sensor`): si venciera, descarta esa medida y guarda la siguiente sin perder su periodo. Para los lectores (`AvisoUmbral` y `p1_estado`) se fijó **20 ms**: copiar la estructura tarda menos de 1 µs, así que 20 ms da margen de sobra en uso normal sin comprometer el ciclo de 97 ms, permite que `AvisoUmbral` lo reintente en la vuelta siguiente (y `p1_estado` informe del error) y hace posible provocar plazos vencidos con escrituras de 30 ms.
 
-T3_P1_con_mutex.
-Solo vence el plazo de lectura porque se ha definido un umbral de 20ms y la escritura dura 30ms. Si la tarea de aviso llega en los primeros 10ms de la escritura, superará el umbral establecido aumentando el contador de plazos de escritura vencidos.
+### Resultados (1 minuto por caso)
 
-Los 10ms solo suponen el 10% de cada ciclo de lectura del sensor.
-De nuevo, en un minuto (60000ms) el sensor realiza 60000/100 = 600 escrituras, sin embargo, la tarea aviso hace 60000/97 = 618 lecturas.
-De esas 618 lecturas, el 10% coinciden con el registro a medias, por lo que hay 618 x 0.1 = 62 plazos vencidos
+| Caso | Modo | Espera / campo (total) | Lecturas mezcladas | Plazos vencidos (esc. / lec.) | Registro |
+|---|---|---:|---:|---:|---|
+| Normal | Con mutex | 0 ms (0 ms) | 0 | 0 / 0 | [texto](resultados/T3_P1_normal.txt) ([captura](resultados/T3_P1_normal.png)) |
+| Sin mutex | Sin mutex | 10 ms (30 ms) | **184** | 0 / 0 | [texto](resultados/T3_P1_sin_mutex.txt) ([captura](resultados/T3_P1_sin_mutex.png)) |
+| Con mutex | Con mutex | 10 ms (30 ms) | **0** | 0 / **57** | [texto](resultados/T3_P1_con_mutex.txt) ([captura](resultados/T3_P1_con_mutex.png)) |
 
-El plazo de escritura no se vence porque el sensor tiene un plazo de 50ms y lo único que hace es una copia.
-
-Tampoco aparecen mezclas gracias al mutex
+- **Sin mutex (espera 10 ms):** cada escritura dura $3 \times 10 = 30\text{ ms}$ dentro de un ciclo de $100\text{ ms}$ (el 30 % del tiempo a medio escribir). En 60 s, `AvisoUmbral` lee $\frac{60\,000}{97} \approx 618$ veces, por lo que caben esperar $618 \times 0{,}30 \approx \mathbf{185}$ lecturas mezcladas; se midieron **184**.
+- **Con mutex (espera 10 ms):** las mezclas bajan a **0**. Solo vencen los plazos de lectura de `AvisoUmbral` (plazo de 20 ms frente a escritura de 30 ms): vence si llega en los primeros $30 - 20 = 10\text{ ms}$ de la escritura (10 % del ciclo), lo que en ~58,4 s de medida da $\frac{58\,400}{97} \times 0{,}10 \approx \mathbf{60}$ esperados frente a **57** medidos. Los plazos de escritura quedan en **0** porque `Sensor` tiene 50 ms de plazo y el lector solo retiene el mutex microsegundos para copiar.
 
 ## P2 — Inversión de prioridad
 
@@ -174,21 +191,37 @@ La latencia es unas 75 veces menor que el tick (1 ms), porque `portYIELD_FROM_IS
 
 ## P4 — Colas
 
-_(Pendiente de redactar.)_
+**Lo construido.** La cola y la tarea `Guardiana` están en `components/cola`. Cada mensaje (`estructura_cola_t`) lleva el tipo de suceso (medida, error del sensor o flanco), un dato (número de medida, error o flanco) y el instante de `esp_timer_get_time()` tomado al producirse el suceso. La cola se crea antes que la guardiana, el sensor y el pulsador. `Guardiana` espera en `xQueueReceive()` sin plazo, cuenta los recibidos, mide la ocupación nada más sacar el mensaje (`uxQueueMessagesWaiting(s_cola) + 1`, acotada a 16) y es la única que escribe los sucesos en consola. El sensor envía con `xQueueSend()` y la ISR del pulsador da el semáforo de P3 y envía el flanco con `xQueueSendFromISR()` compartiendo la misma variable `despertada` y llamando una sola vez a `portYIELD_FROM_ISR(despertada)`.
+
+**Prioridad y núcleo de la guardiana.** `Guardiana` va fijada al núcleo 1 con prioridad 4. En el núcleo 1 sigue escribiendo durante el modo inanición (que satura el núcleo 0) y los ~5 ms que tarda en imprimir cada línea a 115 200 baudios no frenan al sensor ni al pulsador, que corren en el núcleo 0. Su prioridad 4 queda por encima de las tareas de P2 (1–3) sin meterse en su rango y por debajo de la consola (6).
+
+**Política de cola llena.** La tarea del sensor envía con plazo `0` (`xQueueSend`) para no retrasar su periodo de 100 ms si la cola se llena: descarta el aviso de consola y suma el fallo en `s_sensor_fallidos` (la medida ya queda en el registro de P1). La ISR del pulsador tampoco puede esperar (`xQueueSendFromISR`): si la cola está llena, descarta el mensaje y lo cuenta en `s_pulsador_fallidos`.
+
+**Longitud y resultados** ([registro](resultados/T3_P4_cola.txt), [captura](resultados/T3_P4_cola.png)):
+
+| Origen | Envíos | Fallidos | Recibidos (en cola) | Longitud / Ocupación máx. |
+|---|---:|---:|---:|---:|
+| Sensor | 617 | 0 | — | — |
+| Pulsador (ISR) | 41 | 0 | — | — |
+| **Total** | **658** | **0** | **658 (0)** | **16 / 4** |
+
+El sensor envía cada 100 ms y la guardiana imprime en ~5 ms (~200 msg/s), por lo que en reposo no se acumulan mensajes. Se eligió longitud `16` para absorber sin pérdidas una ráfaga de rebotes del pulsador junto con una medida del sensor. En un minuto entraron $617 + 41 = 658$ mensajes y la guardiana recibió exactamente los `658` (con `0` en cola y `0` fallidos). La ocupación máxima llegó a `4` al coincidir varios flancos de rebote seguidos mientras `Guardiana` imprimía los mensajes anteriores, muy por debajo del límite de `16`.
+
 
 ## Lista de tareas y reparto del procesador
 
-[Lista de tareas](resultados/T3_P2_tareas.txt) ([captura](resultados/T3_P2_tareas.png)), con todo el programa en marcha y la carga en parada. IDLE0 se llevó el 98 % y IDLE1 el 97 %, así que la carga es de un 2 % en el núcleo 0 y un 3 % en el 1. Las tres tareas de P2 están en el núcleo 1 con prioridades 1, 2 y 3. Pulsador sigue en el núcleo 0. _(Pendiente: repetir la captura cuando estén P3 y P4, para comprobar el núcleo del pulsador y de la guardiana.)_
+[Lista de tareas](resultados/T3_integracion_tareas.txt) ([captura](resultados/T3_integracion_tareas.png)), con todo el programa en marcha (P1–P4) y la carga en parada. `IDLE0` obtuvo un 97 % y `IDLE1` un 98 %, lo que supone una carga del **3 % en el núcleo 0** y del **2 % en el núcleo 1** (todas las tareas propias por debajo del 1 %).
 
-## Arquitectura de la idea de proyecto
-
-_(Pendiente: un esbozo por integrante.)_
+Se comprueba que:
+- Las tres tareas de P2 (`Tarea: baja`, `media`, `alta`) están fijadas al **núcleo 1** con prioridades **1, 2 y 3** (en estado `S` esperando notificación sin plazo), sin ninguna otra tarea del núcleo 1 en ese rango (`Guardiana` en 4, `AvisoUmbral` y `MedidaTimers` en 5, `Informe` y `consola` en 6).
+- `Pulsador` está fijada al **núcleo 0** (el de su ISR) con prioridad **7**, por encima de `Sensor` (4), `Tarea1` (3), `Tarea2` (2), `Tmr Svc` (1) y `consola` (6).
+- `Guardiana` está fijada al **núcleo 1** con prioridad **4**, aislada de la carga del núcleo 0.
+- Todas las tareas propias conservan amplio margen de pila libre (entre `1644 B` en `Sensor` y `2924 B` en `consola`), lejos del desbordamiento.
 
 ## Fuentes y herramientas
 
-- Guion del taller y documentación de ESP-IDF y FreeRTOS (semáforos, mutex, notificaciones de tarea).
+- Guion del taller y documentación de ESP-IDF y FreeRTOS (semáforos, mutex, notificaciones de tarea, secciones críticas y colas).
 - API del BME280 de Bosch Sensortec (`components/bme280`).
 - Componentes propios de los Talleres 1 y 2.
-- **Claude Code (Anthropic)**
-  - comentó las trazas periódicas de `Ejercicio1.c` y `Ejercicio4.c`;
-  - redactó este README a partir de los resultados medidos.
+- **Claude Code (Anthropic):** comentó las trazas periódicas de `Ejercicio1.c` y `Ejercicio4.c` y redactó la base del README y los apartados de P2 y P3 a partir de los resultados medidos.
+- **Google Antigravity (Gemini)** resolvió dudas y errores durante el desarrollo de P1 y P4 y redactó los apartados de P1 y P4 del README a partir de los resultados medidos.

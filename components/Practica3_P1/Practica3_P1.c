@@ -223,6 +223,6 @@ void run_Practica3_p1(void) {
       "p1_reset", "Practica 3 P1 - Pone a cero los contadores de diagnostico",
       cmd_p1_reset);
 
-  xTaskCreatePinnedToCore(tarea_aviso_umbral, "AvisoUmbral", 3072, NULL, 3,
+  xTaskCreatePinnedToCore(tarea_aviso_umbral, "AvisoUmbral", 3072, NULL, 5,
                           NULL, 1);
 }

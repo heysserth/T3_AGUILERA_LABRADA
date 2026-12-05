@@ -15,6 +15,7 @@
 #include "pines.h"
 #include "portmacro.h"
 #include "pulsador.h"
+#include "cola.h"
 
 #include "freertos/semphr.h"
 #include <stdio.h>
@@ -83,13 +84,15 @@ static void cambiar_modo_led(modo_led_t modo) {
 static void IRAM_ATTR isr_pulsador(void *arg) {
 
   BaseType_t despertada = pdFALSE;
+  int64_t ahora = esp_timer_get_time();
   flancos_isr++;
 
   if (uxSemaphoreGetCountFromISR(aviso) == 0) {
-
     t_flanco = esp_timer_get_time();
     xSemaphoreGiveFromISR(aviso, &despertada);
   }
+
+  cola_enviar_pulsador_isr(flancos_isr, ahora, &despertada);
 
   portYIELD_FROM_ISR(despertada);
 }

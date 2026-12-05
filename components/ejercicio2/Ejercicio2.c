@@ -16,6 +16,8 @@
 #include "pines.h"
 #include <inttypes.h>
 
+#include "cola.h"
+
 #define PRIORIDAD_SENSOR 4
 #define PERIODO_SENSOR_MS 100 /* Periodo de muestreo*/
 
@@ -123,7 +125,8 @@ static void tarea_sensor(void *arg) {
   TickType_t xLastWakeTime = xTaskGetTickCount();
   const TickType_t xPeriodo = pdMS_TO_TICKS(PERIODO_SENSOR_MS);
   modo_carga_t modo_anterior = carga_obtener_modo();
-
+  uint32_t num_medida = 0;
+  
   while (1) {
     // Espera periódica absoluta (devuelve pdFALSE si hubo rebase)
     bool rebase = (xTaskDelayUntil(&xLastWakeTime, xPeriodo) == pdFALSE);
@@ -144,9 +147,19 @@ static void tarea_sensor(void *arg) {
 
     // 4. Lectura física del sensor BME280
     bme280_datos_t datos;
-    bme280_port_leer(&datos);
-    // Guardamos en el registro compartido con plazo de 50 ms
-    registro_escribir(&datos, ahora, pdMS_TO_TICKS(50));
+    esp_err_t err_bme = bme280_port_leer(&datos);
+    int64_t instante_medida = esp_timer_get_time();
+    num_medida++;
+
+    if (err_bme == ESP_OK) {
+        // Guardamos en el registro compartido con plazo de 50 ms (P1)
+        registro_escribir(&datos, instante_medida, pdMS_TO_TICKS(50));
+        // Enviamos el suceso de medida correcta a la cola (P4)
+        cola_enviar_sensor(SUCESO_SENSOR_MEDIDA, num_medida, instante_medida);
+    } else {
+        // Enviamos el suceso de lectura fallida a la cola (P4)
+        cola_enviar_sensor(SUCESO_SENSOR_ERROR, (uint32_t)err_bme, instante_medida);
+    }
 
     // 5. Al llegar a 50 activaciones, muestra el resumen y reinicia las
     // estadísticas
